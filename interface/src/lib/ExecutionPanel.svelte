@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MarkdownPreview from "./MarkdownPreview.svelte";
   import type {
     ApprovalRow,
     ArtifactRow,
@@ -35,6 +36,7 @@
   let toolName = "fs.list";
   let toolArgPath = ".";
   let calcExpr = "42 * 18";
+  let artifactViewMode: "preview" | "raw" = "preview";
 
   $: selectedTask = tasks.find((t) => t.task_id === selectedTaskId) ?? tasks[0] ?? null;
   $: taskGrants = grants.filter((g) => !selectedTask || !g.task_id || g.task_id === selectedTask.task_id);
@@ -372,7 +374,44 @@
         {/if}
 
         {#if selectedArtifactContent}
-          <pre class="rounded-xl border dsi-hairline bg-slate-950 text-slate-100 p-3.5 text-[11px] font-mono max-h-56 overflow-auto whitespace-pre-wrap">{selectedArtifactContent}</pre>
+          <div class="rounded-xl border dsi-hairline dsi-card-subtle p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10.5px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Artefact Inspector
+              </span>
+              <div class="inline-flex rounded-lg border dsi-hairline p-0.5 text-[10.5px]">
+                <button
+                  type="button"
+                  on:click={() => (artifactViewMode = "preview")}
+                  class={`rounded-md px-2 py-0.5 font-medium ${
+                    artifactViewMode === "preview"
+                      ? "bg-amber-500/20 text-amber-800 dark:text-[#e0b86b]"
+                      : "text-slate-500 dark:text-slate-400"
+                  }`}
+                >
+                  Preview
+                </button>
+                <button
+                  type="button"
+                  on:click={() => (artifactViewMode = "raw")}
+                  class={`rounded-md px-2 py-0.5 font-medium font-mono ${
+                    artifactViewMode === "raw"
+                      ? "bg-amber-500/20 text-amber-800 dark:text-[#e0b86b]"
+                      : "text-slate-500 dark:text-slate-400"
+                  }`}
+                >
+                  Raw
+                </button>
+              </div>
+            </div>
+            <div class="max-h-64 overflow-auto">
+              {#if artifactViewMode === "preview"}
+                <MarkdownPreview content={selectedArtifactContent} />
+              {:else}
+                <pre class="text-[11px] font-mono whitespace-pre-wrap m-0">{selectedArtifactContent}</pre>
+              {/if}
+            </div>
+          </div>
         {/if}
       </div>
     </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MarkdownPreview from "./MarkdownPreview.svelte";
   import SeedEmblem from "./SeedEmblem.svelte";
   import type { ApprovalRow, ChatMessageRow } from "./daemonClient";
   import type { BrainConfigSummary, DiagnosticBubble, RuntimeStatus } from "../types";
@@ -219,7 +220,7 @@
               </div>
             </div>
             <div class="dsi-card rounded-2xl px-4 py-3 text-[13.5px] leading-relaxed text-slate-800 dark:text-slate-100">
-              <p class="whitespace-pre-wrap break-words m-0">{m.content}</p>
+              <MarkdownPreview content={m.content} />
             </div>
           </article>
         {/if}

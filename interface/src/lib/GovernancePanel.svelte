@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MarkdownPreview from "./MarkdownPreview.svelte";
   import type { AuditEntryRow, InstanceRow } from "./daemonClient";
   import type { DnaDocument } from "../types";
 
@@ -13,6 +14,7 @@
   export let onHalt: (agentId: string) => void;
 
   let subTab: "dna" | "audit" | "lineage" = "dna";
+  let dnaViewMode: "preview" | "raw" = "preview";
   let selectedDocName = "";
   let childId = "agent-branch-01";
   let budgetUsd = 2.0;
@@ -115,11 +117,43 @@
                 SHA-256: {activeDoc.sha256}
               </div>
             </div>
-            <span class="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-mono text-emerald-700 dark:text-emerald-300">
-              v{activeDoc.version} Verified
-            </span>
+            <div class="flex items-center gap-2">
+              <div class="inline-flex rounded-lg border dsi-hairline p-0.5 text-[10.5px]">
+                <button
+                  type="button"
+                  on:click={() => (dnaViewMode = "preview")}
+                  class={`rounded-md px-2 py-0.5 font-medium ${
+                    dnaViewMode === "preview"
+                      ? "bg-amber-500/20 text-amber-800 dark:text-[#e0b86b]"
+                      : "text-slate-500 dark:text-slate-400"
+                  }`}
+                >
+                  Preview
+                </button>
+                <button
+                  type="button"
+                  on:click={() => (dnaViewMode = "raw")}
+                  class={`rounded-md px-2 py-0.5 font-medium font-mono ${
+                    dnaViewMode === "raw"
+                      ? "bg-amber-500/20 text-amber-800 dark:text-[#e0b86b]"
+                      : "text-slate-500 dark:text-slate-400"
+                  }`}
+                >
+                  Raw .md
+                </button>
+              </div>
+              <span class="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-mono text-emerald-700 dark:text-emerald-300">
+                v{activeDoc.version} Verified
+              </span>
+            </div>
           </div>
-          <pre class="text-xs font-mono leading-relaxed text-slate-700 dark:text-slate-200 max-h-[460px] overflow-auto whitespace-pre-wrap m-0">{activeDoc.content}</pre>
+          <div class="max-h-[480px] overflow-y-auto pr-1">
+            {#if dnaViewMode === "preview"}
+              <MarkdownPreview content={activeDoc.content} />
+            {:else}
+              <pre class="text-xs font-mono leading-relaxed text-slate-700 dark:text-slate-200 whitespace-pre-wrap m-0">{activeDoc.content}</pre>
+            {/if}
+          </div>
         {:else}
           <p class="text-xs text-slate-500 py-8 text-center">Select a Markdown blueprint to inspect.</p>
         {/if}
