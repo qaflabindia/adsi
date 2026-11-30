@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "package_id": "inventory.sku_normaliser",
+  "version": "0.1.0",
+  "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "kind": "declarative_rule",
+  "lifecycle_state": "candidate",
+  "description": "Normalise warehouse SKU identifiers and isolate ambiguous collisions without dropping unmatched rows.",
+  "requested_permissions": [
+    {
+      "capability": "fs.read",
+      "scope": "workspace/inventories/*",
+      "reversibility": "reversible"
+    }
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": ["left_records", "right_records"]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["matched", "unmatched_left", "unmatched_right", "ambiguous"]
+  },
+  "definition": {
+    "engine": "declarative_transform_v1",
+    "rules": []
+  },
+  "view_intent": "inventory-exceptions",
+  "supersedes_version": null
+}

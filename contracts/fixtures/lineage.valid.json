@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "agent_id": "agent-wh-b-01",
+  "parent_agent_id": "agent-root-01",
+  "generation_depth": 1,
+  "max_depth": 2,
+  "can_propagate": true,
+  "inherited_packages": [
+    {
+      "package_id": "inventory.sku_normaliser",
+      "version": "0.1.0",
+      "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "excluded_domains": ["credentials", "parent_private_memory", "parent_inventories"],
+  "lineage_budget_usd": 5.0,
+  "approval_id": "appr-prop-0001",
+  "status": "active",
+  "created_at_ms": 1764480020000
+}

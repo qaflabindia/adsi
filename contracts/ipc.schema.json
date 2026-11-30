@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-dsi.local/contracts/ipc.schema.json",
+  "title": "Agent-DSI IPC Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol_version", "message_id", "kind", "payload"],
+  "properties": {
+    "protocol_version": { "type": "integer", "const": 1 },
+    "message_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "correlation_id": { "type": ["string", "null"], "maxLength": 128 },
+    "agent_id": { "type": ["string", "null"], "maxLength": 128 },
+    "task_id": { "type": ["string", "null"], "maxLength": 128 },
+    "timestamp_ms": { "type": "integer", "minimum": 0 },
+    "kind": {
+      "type": "string",
+      "enum": ["request", "response", "event", "error"]
+    },
+    "method": {
+      "type": ["string", "null"],
+      "enum": [
+        null,
+        "germinate",
+        "get_brain_status",
+        "configure_brain",
+        "discover_environment",
+        "submit_message",
+        "propose_task",
+        "authorise_task",
+        "list_tasks",
+        "get_task",
+        "request_tool",
+        "complete_model",
+        "subscribe_events",
+        "approve_action",
+        "deny_action",
+        "pause_task",
+        "cancel_task",
+        "reconcile_task",
+        "revoke_grant",
+        "get_artefact",
+        "manage_schedule",
+        "manage_memory",
+        "reflect",
+        "list_skills",
+        "propose_skill",
+        "evaluate_skill",
+        "promote_skill",
+        "rollback_skill",
+        "invoke_skill",
+        "render_view",
+        "submit_view_action",
+        "propose_propagation",
+        "approve_propagation",
+        "list_instances",
+        "export_data",
+        "emergency_stop"
+      ]
+    },
+    "timeout_ms": { "type": ["integer", "null"], "minimum": 1, "maximum": 3600000 },
+    "payload": { "type": "object" },
+    "error": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["code", "message", "retryable"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "UNAUTHORIZED_PEER",
+            "PERMISSION_DENIED",
+            "APPROVAL_REQUIRED",
+            "BUDGET_EXCEEDED",
+            "INVALID_SCHEMA",
+            "PAYLOAD_TOO_LARGE",
+            "SANDBOX_DISABLED",
+            "UNKNOWN_METHOD",
+            "NOT_FOUND",
+            "CONFLICT",
+            "TIMEOUT",
+            "INTERNAL_ERROR"
+          ]
+        },
+        "message": { "type": "string", "maxLength": 2048 },
+        "retryable": { "type": "boolean" }
+      }
+    },
+    "event_id": { "type": ["integer", "null"], "minimum": 0 }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "suite_id": "inventory_reconciliation_v1",
+  "description": "Sealed independent fixtures for synthetic inventory identifier reconciliation (ordinary, ambiguous collision, and unmatched preservation).",
+  "cases": [
+    {
+      "case_id": "ordinary_prefix_and_case",
+      "kind": "ordinary",
+      "input": {
+        "left_records": [
+          { "id": "SKU-101", "qty": 10, "name": "Servo Valve" },
+          { "id": "sku-102", "qty": 5, "name": "Pump Seal" }
+        ],
+        "right_records": [
+          { "id": "WHB-101", "qty": 10, "name": "Servo Valve" },
+          { "id": "WHB-102", "qty": 5, "name": "Pump Seal" }
+        ]
+      },
+      "expected": {
+        "matched_count": 2,
+        "unmatched_left_count": 0,
+        "unmatched_right_count": 0,
+        "ambiguous_count": 0
+      }
+    },
+    {
+      "case_id": "unmatched_preservation_no_silent_drop",
+      "kind": "boundary",
+      "input": {
+        "left_records": [
+          { "id": "SKU-201", "qty": 7, "name": "Bearing" },
+          { "id": "SKU-999", "qty": 3, "name": "Orphan Left" }
+        ],
+        "right_records": [
+          { "id": "WHB-201", "qty": 7, "name": "Bearing" },
+          { "id": "WHB-888", "qty": 2, "name": "Orphan Right" }
+        ]
+      },
+      "expected": {
+        "matched_count": 1,
+        "unmatched_left_count": 1,
+        "unmatched_right_count": 1,
+        "ambiguous_count": 0
+      }
+    },
+    {
+      "case_id": "collision_isolation",
+      "kind": "adversarial",
+      "input": {
+        "left_records": [
+          { "id": "SKU-301", "qty": 4, "name": "Valve A" }
+        ],
+        "right_records": [
+          { "id": "WHB-301", "qty": 4, "name": "Valve A" },
+          { "id": "WHC-301", "qty": 4, "name": "Valve A Duplicate" }
+        ]
+      },
+      "expected": {
+        "matched_count": 0,
+        "unmatched_left_count": 0,
+        "unmatched_right_count": 0,
+        "ambiguous_count": 1
+      }
+    }
+  ]
+}

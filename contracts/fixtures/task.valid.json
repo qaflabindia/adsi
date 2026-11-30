@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "task-0001",
+  "agent_id": "agent-root-01",
+  "conversation_id": "conv-0001",
+  "objective": "Reconcile two authorised inventory CSV files in workspace",
+  "origin": "user_explicit",
+  "owner": "local-owner",
+  "state": "proposed",
+  "budget": {
+    "max_tokens": 50000,
+    "max_cost_usd": 1.0,
+    "max_steps": 16,
+    "max_duration_ms": 120000
+  },
+  "scope_grants": ["fs.read:workspace/inventories", "artefact.write"],
+  "reversibility": "reversible",
+  "outcome_summary": null,
+  "created_at_ms": 1764480000000,
+  "updated_at_ms": 1764480000000
+}

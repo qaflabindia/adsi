@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-dsi.local/contracts/interface.schema.json",
+  "title": "Agent-DSI Bounded Declarative View Specification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "view_id", "task_id", "kind", "title", "components", "actions"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "view_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "task_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "kind": {
+      "type": "string",
+      "enum": ["compact", "conversation", "task", "approval", "artefact", "focused_tool"]
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "contract_on_complete": { "type": "boolean", "default": true },
+    "components": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "status",
+              "key_value",
+              "form_input",
+              "table",
+              "chart",
+              "file_preview"
+            ]
+          },
+          "label": { "type": ["string", "null"], "maxLength": 256 },
+          "required": { "type": "boolean" },
+          "input_type": {
+            "type": ["string", "null"],
+            "enum": [null, "text", "number", "select", "checkbox", "date"]
+          },
+          "options": {
+            "type": "array",
+            "maxItems": 100,
+            "items": { "type": "string", "maxLength": 256 }
+          },
+          "data": {}
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "operation", "label"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "operation": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "label": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "requires_approval": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

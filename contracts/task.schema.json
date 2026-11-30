@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-dsi.local/contracts/task.schema.json",
+  "title": "Agent-DSI Task & Governance Records",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "agent_id",
+    "objective",
+    "origin",
+    "owner",
+    "state",
+    "budget",
+    "created_at_ms",
+    "updated_at_ms"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "task_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "agent_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "conversation_id": { "type": ["string", "null"], "maxLength": 128 },
+    "objective": { "type": "string", "minLength": 1, "maxLength": 8192 },
+    "origin": {
+      "type": "string",
+      "enum": ["user_explicit", "scheduled", "maintenance", "propagation"]
+    },
+    "owner": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "state": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "authorised",
+        "queued",
+        "running",
+        "awaiting_approval",
+        "verifying",
+        "uncertain",
+        "reconciling",
+        "completed",
+        "cancelled",
+        "failed",
+        "expired"
+      ]
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_tokens", "max_cost_usd", "max_steps", "max_duration_ms"],
+      "properties": {
+        "max_tokens": { "type": "integer", "minimum": 0 },
+        "max_cost_usd": { "type": "number", "minimum": 0 },
+        "max_steps": { "type": "integer", "minimum": 1 },
+        "max_duration_ms": { "type": "integer", "minimum": 100 }
+      }
+    },
+    "scope_grants": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "reversibility": {
+      "type": "string",
+      "enum": ["reversible", "irreversible", "mixed"]
+    },
+    "outcome_summary": { "type": ["string", "null"], "maxLength": 8192 },
+    "created_at_ms": { "type": "integer", "minimum": 0 },
+    "updated_at_ms": { "type": "integer", "minimum": 0 }
+  }
+}

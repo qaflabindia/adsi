@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "evaluation_id": "eval-0001",
+  "package_id": "inventory.sku_normaliser",
+  "candidate_version": "0.1.0",
+  "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "baseline_version": null,
+  "passed": true,
+  "cases_total": 12,
+  "cases_passed": 12,
+  "regression_count": 0,
+  "adversarial_passed": true,
+  "evaluator_id": "sealed-evaluator-v1",
+  "cost_tokens": 1800,
+  "duration_ms": 420,
+  "failure_reasons": [],
+  "recorded_at_ms": 1764480010000
+}

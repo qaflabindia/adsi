@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-dsi.local/contracts/evaluation.schema.json",
+  "title": "Agent-DSI Independent Evaluation & Evidence Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evaluation_id",
+    "package_id",
+    "candidate_version",
+    "baseline_version",
+    "passed",
+    "cases_total",
+    "cases_passed",
+    "regression_count",
+    "evaluator_id",
+    "recorded_at_ms"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "evaluation_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "package_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "candidate_version": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "candidate_hash": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+    "baseline_version": { "type": ["string", "null"], "maxLength": 32 },
+    "passed": { "type": "boolean" },
+    "cases_total": { "type": "integer", "minimum": 1 },
+    "cases_passed": { "type": "integer", "minimum": 0 },
+    "regression_count": { "type": "integer", "minimum": 0 },
+    "adversarial_passed": { "type": "boolean" },
+    "evaluator_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "cost_tokens": { "type": "integer", "minimum": 0 },
+    "duration_ms": { "type": "integer", "minimum": 0 },
+    "failure_reasons": {
+      "type": "array",
+      "items": { "type": "string", "maxLength": 1024 }
+    },
+    "recorded_at_ms": { "type": "integer", "minimum": 0 }
+  }
+}

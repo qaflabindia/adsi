@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-dsi.local/contracts/architecture.schema.json",
+  "title": "AAWDS v0.2 Architecture Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "agent_id",
+    "revision",
+    "envelope",
+    "l1_capability_surface",
+    "l2_cognition",
+    "l3_control_locus",
+    "l4_coordination",
+    "l5_governance"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "agent_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "revision": { "type": "integer", "minimum": 0 },
+    "dna_version": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trigger", "adaptation"],
+      "properties": {
+        "trigger": {
+          "type": "string",
+          "enum": ["sync", "event", "batch", "continuous"]
+        },
+        "adaptation": {
+          "type": "string",
+          "enum": ["stateless", "memory", "self_improving"]
+        }
+      }
+    },
+    "l1_capability_surface": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["tools", "code", "retrieval", "memory_io", "environment"]
+      }
+    },
+    "l2_cognition": {
+      "type": ["string", "null"],
+      "enum": [
+        null,
+        "linear",
+        "reactive",
+        "plan_first",
+        "reflective",
+        "branching",
+        "stochastic",
+        "utility"
+      ]
+    },
+    "l3_control_locus": {
+      "type": "string",
+      "enum": ["static", "mixed", "model_directed"]
+    },
+    "l4_coordination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cardinality", "topology"],
+      "properties": {
+        "cardinality": { "type": "integer", "minimum": 1 },
+        "topology": {
+          "type": ["string", "null"],
+          "enum": [
+            null,
+            "hierarchical",
+            "pipeline",
+            "hub_spoke",
+            "peer",
+            "graph",
+            "blackboard",
+            "swarm"
+          ]
+        }
+      }
+    },
+    "l5_governance": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "pre_input",
+          "in_loop",
+          "post_output",
+          "cross_cutting",
+          "aggregation"
+        ]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "l3_control_locus": { "const": "static" } } },
+      "then": { "properties": { "l2_cognition": { "const": null } } },
+      "else": { "properties": { "l2_cognition": { "type": "string" } } }
+    },
+    {
+      "if": {
+        "properties": {
+          "l4_coordination": {
+            "properties": { "cardinality": { "const": 1 } }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "l4_coordination": {
+            "properties": { "topology": { "const": null } }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "l4_coordination": {
+            "properties": { "topology": { "type": "string" } }
+          }
+        }
+      }
+    }
+  ]
+}

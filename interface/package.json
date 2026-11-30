@@ -1,0 +1,20 @@
+{
+  "name": "agent-dsi-interface",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "check": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "devDependencies": {
+    "@tsconfig/svelte": "^5.0.4",
+    "esbuild": "^0.25.0",
+    "esbuild-svelte": "^0.9.0",
+    "svelte": "^5.20.0",
+    "svelte-check": "^4.1.0",
+    "svelte-preprocess": "^6.0.3",
+    "typescript": "^5.7.0"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "suite_id": "inventory_reconciliation_v2",
+  "description": "Changed identifier convention (slash/zero-padded codes) plus v1 regression checks.",
+  "cases": [
+    {
+      "case_id": "regression_v1_prefix",
+      "kind": "regression",
+      "input": {
+        "left_records": [
+          { "id": "SKU-101", "qty": 10, "name": "Servo Valve" }
+        ],
+        "right_records": [
+          { "id": "WHB-101", "qty": 10, "name": "Servo Valve" }
+        ]
+      },
+      "expected": {
+        "matched_count": 1,
+        "unmatched_left_count": 0,
+        "unmatched_right_count": 0,
+        "ambiguous_count": 0
+      }
+    },
+    {
+      "case_id": "new_convention_slash_and_dash",
+      "kind": "ordinary",
+      "input": {
+        "left_records": [
+          { "id": "INV/2026/001", "qty": 12, "name": "Sensor" },
+          { "id": "INV/2026/999", "qty": 1, "name": "Spare" }
+        ],
+        "right_records": [
+          { "id": "WH-2026001", "qty": 12, "name": "Sensor" }
+        ]
+      },
+      "expected": {
+        "matched_count": 1,
+        "unmatched_left_count": 1,
+        "unmatched_right_count": 0,
+        "ambiguous_count": 0
+      }
+    }
+  ]
+}

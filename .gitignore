@@ -1,0 +1,9 @@
+target/
+dist/
+dist-release/
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+agent-dsi-data/
+.DS_Store

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "dna_version": "0.1.0",
+  "frameworks": {
+    "dsi": "0.1",
+    "aawds": "0.2",
+    "tagof": "1.4"
+  },
+  "files": {
+    "ACCEPTANCE.md": {
+      "version": "0.1.0",
+      "sha256": "aeb01b4112e9c43be5de29c951a09c2853a43a8db65671da09a36795d0fc9bc3",
+      "bytes": 2184
+    },
+    "CONSTITUTION.md": {
+      "version": "0.1.0",
+      "sha256": "129056edee621a44497a99a2089586fae81da701a4da16071e428d52bf98b9b7",
+      "bytes": 3380
+    },
+    "EVOLUTION.md": {
+      "version": "0.1.0",
+      "sha256": "8e42a85b62840e75ac1379c019f6f92fd2db6bc5825a2932651d89149a6ee994",
+      "bytes": 1869
+    },
+    "FUTURE_STATE.md": {
+      "version": "0.1.0",
+      "sha256": "ed3d0173757ba8314dd083c582053909e773863acbe23d16a1d36e29ea45713b",
+      "bytes": 1816
+    },
+    "GENESIS.md": {
+      "version": "0.1.0",
+      "sha256": "6d96448768dfb5a579fff66321cc550739b99126a41ed6182c5e50671bce2ca7",
+      "bytes": 3406
+    },
+    "INTELLIGENCE.md": {
+      "version": "0.1.0",
+      "sha256": "ea1008e9fd014a65b19f67a53fcb0f285b2397f543059218bc4c9b23ff405447",
+      "bytes": 1734
+    },
+    "PROPAGATION.md": {
+      "version": "0.1.0",
+      "sha256": "77b8f4d65d55144ba717b2a2eb1ff817baf40a97a6a2533dddfd57cf0c47378a",
+      "bytes": 2015
+    },
+    "TRANSFIGURATION.md": {
+      "version": "0.1.0",
+      "sha256": "bf54af6cf20aacb47184de492342f68fe6380b85dae23293eba7f9f2d463b2ff",
+      "bytes": 1902
+    },
+    "TRANSMUTATION.md": {
+      "version": "0.1.0",
+      "sha256": "57a03dff46b804b622a669f5f330764ef4de409240c714188be1cfe8e77956b3",
+      "bytes": 1932
+    }
+  }
+}

@@ -1,0 +1,18 @@
+[project]
+name = "agent-dsi-intelligence"
+version = "0.1.0"
+description = "Isolated Python cognitive worker (Strategy Layer) for Agent-DSI"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.10,<3.0",
+    "jsonschema>=4.23,<5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<9.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]
+pythonpath = ["intelligence"]

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "generated_at_ms": 1796041562399,
+  "platform": {
+    "system": "Darwin",
+    "release": "25.6.0",
+    "machine": "arm64",
+    "python_version": "3.14.7"
+  },
+  "dna_version": "0.1.0",
+  "dna_files_hashed": 9,
+  "measured_footprints_bytes": {
+    "dsi_runtime_release": 8959024,
+    "dsi_cli_release": 6449456,
+    "ui_bundle_js": 312104,
+    "ui_bundle_css": 11701
+  },
+  "tagof_controls_verified_by_suite": {
+    "PRM-01_PRM-06_PRM-08": [
+      "contracts",
+      "phase2_e2e",
+      "phase4_e2e"
+    ],
+    "TOL-01_TOL-02_TOL-03_TOL-04_TOL-06_TOL-08": [
+      "phase1_e2e",
+      "phase2_e2e"
+    ],
+    "AGT-01_AGT-02_AGT-03_AGT-04_AGT-05": [
+      "phase2_e2e",
+      "phase3_e2e"
+    ],
+    "AGT-06_AGT-07_AGT-08_AGT-09": [
+      "phase1_e2e",
+      "phase6_e2e"
+    ],
+    "OUT-01_OUT-04_OUT-05_OUT-06": [
+      "phase2_e2e",
+      "phase5_e2e"
+    ],
+    "CHG-01_to_CHG-05": [
+      "phase5_e2e"
+    ],
+    "LOG-01_LOG-02_LOG-05": [
+      "phase1_e2e",
+      "phase2_e2e",
+      "collect_evidence_pack.py"
+    ]
+  },
+  "known_limitations": [
+    "Tauri native shell (interface/src-tauri) requires tauri-cli/macOS bundle signing when distributing a signed .app/.dmg.",
+    "External live LLM API calls require owner API key configuration via configure_brain; automated CI suites use deterministic mock_echo.",
+    "macOS Seatbelt sandbox-exec requires verification on target host; python_sandboxed skills fail closed otherwise."
+  ]
+}

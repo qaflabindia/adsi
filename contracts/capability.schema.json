@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-dsi.local/contracts/capability.schema.json",
+  "title": "Agent-DSI Capability / Skill Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "package_id",
+    "version",
+    "kind",
+    "lifecycle_state",
+    "description",
+    "requested_permissions",
+    "input_schema",
+    "output_schema"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "package_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._-]{1,95}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "content_hash": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+    "kind": {
+      "type": "string",
+      "enum": ["declarative_rule", "declarative_workflow", "python_sandboxed"]
+    },
+    "lifecycle_state": {
+      "type": "string",
+      "enum": [
+        "documented",
+        "requested",
+        "candidate",
+        "tested",
+        "approved",
+        "active",
+        "suspended",
+        "quarantined",
+        "retired"
+      ]
+    },
+    "description": { "type": "string", "minLength": 1, "maxLength": 2048 },
+    "requested_permissions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["capability", "scope", "reversibility"],
+        "properties": {
+          "capability": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "scope": { "type": "string", "minLength": 1, "maxLength": 512 },
+          "reversibility": { "type": "string", "enum": ["reversible", "irreversible"] }
+        }
+      }
+    },
+    "input_schema": { "type": "object" },
+    "output_schema": { "type": "object" },
+    "definition": { "type": "object" },
+    "view_intent": { "type": ["string", "null"], "maxLength": 128 },
+    "supersedes_version": { "type": ["string", "null"], "maxLength": 32 }
+  }
+}

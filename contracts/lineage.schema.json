@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-dsi.local/contracts/lineage.schema.json",
+  "title": "Agent-DSI Banyan Propagation Lineage Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "agent_id",
+    "parent_agent_id",
+    "generation_depth",
+    "max_depth",
+    "can_propagate",
+    "inherited_packages",
+    "excluded_domains",
+    "approval_id",
+    "created_at_ms"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "agent_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "parent_agent_id": { "type": ["string", "null"], "maxLength": 128 },
+    "generation_depth": { "type": "integer", "minimum": 0 },
+    "max_depth": { "type": "integer", "minimum": 0 },
+    "can_propagate": { "type": "boolean" },
+    "inherited_packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["package_id", "version", "content_hash"],
+        "properties": {
+          "package_id": { "type": "string", "minLength": 1 },
+          "version": { "type": "string", "minLength": 1 },
+          "content_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    },
+    "excluded_domains": {
+      "type": "array",
+      "items": { "type": "string" },
+      "contains": { "enum": ["credentials", "parent_private_memory"] }
+    },
+    "lineage_budget_usd": { "type": "number", "minimum": 0 },
+    "approval_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "status": { "type": "string", "enum": ["active", "suspended", "revoked", "terminated"] },
+    "created_at_ms": { "type": "integer", "minimum": 0 }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "agent_id": "agent-invalid-01",
+  "revision": 0,
+  "envelope": {
+    "trigger": "sync",
+    "adaptation": "stateless"
+  },
+  "l1_capability_surface": ["tools"],
+  "l2_cognition": "reactive",
+  "l3_control_locus": "static",
+  "l4_coordination": {
+    "cardinality": 1,
+    "topology": "hierarchical"
+  },
+  "l5_governance": ["pre_input"]
+}

@@ -1,0 +1,16 @@
+{
+  "protocol_version": 1,
+  "message_id": "msg-0001",
+  "correlation_id": null,
+  "agent_id": "agent-root-01",
+  "task_id": "task-0001",
+  "timestamp_ms": 1764480000000,
+  "kind": "request",
+  "method": "propose_task",
+  "timeout_ms": 30000,
+  "payload": {
+    "objective": "Reconcile two authorised inventory CSV files in workspace"
+  },
+  "error": null,
+  "event_id": null
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "agent_id": "agent-root-01",
+  "revision": 0,
+  "dna_version": "0.1.0",
+  "envelope": {
+    "trigger": "sync",
+    "adaptation": "memory"
+  },
+  "l1_capability_surface": ["tools", "retrieval", "memory_io", "environment"],
+  "l2_cognition": "reactive",
+  "l3_control_locus": "mixed",
+  "l4_coordination": {
+    "cardinality": 1,
+    "topology": null
+  },
+  "l5_governance": ["pre_input", "in_loop", "post_output", "cross_cutting"]
+}

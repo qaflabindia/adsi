@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "agent_id": "agent-unsafe-child",
+  "parent_agent_id": "agent-root-01",
+  "generation_depth": 3,
+  "max_depth": 2,
+  "can_propagate": true,
+  "inherited_packages": [],
+  "excluded_domains": [],
+  "approval_id": "appr-invalid",
+  "status": "active",
+  "created_at_ms": 1764480020000
+}
