@@ -46,6 +46,19 @@ pub struct EventRow {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AuditEntryRow {
+    pub seq: i64,
+    pub timestamp_ms: i64,
+    pub agent_id: String,
+    pub task_id: Option<String>,
+    pub actor: String,
+    pub event_type: String,
+    pub summary_json: String,
+    pub prev_hash: String,
+    pub entry_hash: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BrainConfig {
     pub provider: String,
     pub model: String,
@@ -273,6 +286,7 @@ impl InstanceStore {
             ",
         )?;
         for col_sql in [
+            "ALTER TABLE permission_grants ADD COLUMN task_id TEXT",
             "ALTER TABLE schedules ADD COLUMN last_run_ms INTEGER",
             "ALTER TABLE schedules ADD COLUMN missed_count INTEGER NOT NULL DEFAULT 0",
             "ALTER TABLE schedules ADD COLUMN status TEXT NOT NULL DEFAULT 'active'",
@@ -548,6 +562,29 @@ impl InstanceStore {
             count += 1;
         }
         Ok(count)
+    }
+
+    pub fn list_recent_audit(&self, limit: usize) -> Result<Vec<AuditEntryRow>, StoreError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT seq, timestamp_ms, agent_id, task_id, actor, event_type, summary_json, prev_hash, entry_hash
+             FROM audit_log ORDER BY seq DESC LIMIT ?1",
+        )?;
+        let rows = stmt
+            .query_map(params![limit as i64], |r| {
+                Ok(AuditEntryRow {
+                    seq: r.get(0)?,
+                    timestamp_ms: r.get(1)?,
+                    agent_id: r.get(2)?,
+                    task_id: r.get(3)?,
+                    actor: r.get(4)?,
+                    event_type: r.get(5)?,
+                    summary_json: r.get(6)?,
+                    prev_hash: r.get(7)?,
+                    entry_hash: r.get(8)?,
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(rows)
     }
 }
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at_ms": 1796041562399,
+  "generated_at_ms": 1796046164041,
   "platform": {
     "system": "Darwin",
     "release": "25.6.0",
@@ -10,9 +10,9 @@
   "dna_version": "0.1.0",
   "dna_files_hashed": 9,
   "measured_footprints_bytes": {
-    "dsi_runtime_release": 8959024,
-    "dsi_cli_release": 6449456,
-    "ui_bundle_js": 312104,
+    "dsi_runtime_release": 9011664,
+    "dsi_cli_release": 6473680,
+    "ui_bundle_js": 469935,
     "ui_bundle_css": 11701
   },
   "tagof_controls_verified_by_suite": {

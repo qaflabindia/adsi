@@ -113,6 +113,14 @@ async fn handle_connection(
     }
 
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
+    if http_method == "GET"
+        && (path == "/" || path == "/index.html" || path.starts_with("/assets/"))
+        && let Some(ui_root) = state.ui_dir.as_deref()
+        && try_serve_ui_asset(&mut writer_half, ui_root, path).await?
+    {
+        return Ok(());
+    }
+
     let bearer = headers
         .get("authorization")
         .and_then(|v| v.strip_prefix("Bearer "))
@@ -265,4 +273,50 @@ fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
         diff |= x ^ y;
     }
     diff == 0
+}
+
+async fn try_serve_ui_asset(
+    writer: &mut tokio::net::tcp::WriteHalf<'_>,
+    ui_root: &Path,
+    req_path: &str,
+) -> Result<bool, std::io::Error> {
+    let rel = if req_path == "/" || req_path == "/index.html" {
+        "index.html"
+    } else {
+        req_path.trim_start_matches('/')
+    };
+    if rel.contains("..") || rel.contains('\\') {
+        return Ok(false);
+    }
+    let Ok(canon_root) = ui_root.canonicalize() else {
+        return Ok(false);
+    };
+    let Ok(canon_file) = canon_root.join(rel).canonicalize() else {
+        return Ok(false);
+    };
+    if !canon_file.starts_with(&canon_root) || !canon_file.is_file() {
+        return Ok(false);
+    }
+    let bytes = std::fs::read(&canon_file)?;
+    let mime = if rel.ends_with(".html") {
+        "text/html; charset=utf-8"
+    } else if rel.ends_with(".js") {
+        "application/javascript; charset=utf-8"
+    } else if rel.ends_with(".css") {
+        "text/css; charset=utf-8"
+    } else if rel.ends_with(".map") || rel.ends_with(".json") {
+        "application/json; charset=utf-8"
+    } else if rel.ends_with(".svg") {
+        "image/svg+xml"
+    } else {
+        "application/octet-stream"
+    };
+    let head = format!(
+        "HTTP/1.1 200 OK\r\nContent-Type: {mime}\r\nCache-Control: no-cache\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        bytes.len()
+    );
+    writer.write_all(head.as_bytes()).await?;
+    writer.write_all(&bytes).await?;
+    writer.flush().await?;
+    Ok(true)
 }

@@ -229,6 +229,31 @@ impl InstanceStore {
         Ok(())
     }
 
+    pub fn list_grants(&self, agent_id: &str) -> Result<Vec<GrantRow>, StoreError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT grant_id, agent_id, task_id, capability, scope, reversibility, expires_at_ms, revoked, created_at_ms
+             FROM permission_grants
+             WHERE agent_id = ?1
+             ORDER BY revoked ASC, created_at_ms DESC LIMIT 100",
+        )?;
+        let rows = stmt
+            .query_map(params![agent_id], |r| {
+                Ok(GrantRow {
+                    grant_id: r.get(0)?,
+                    agent_id: r.get(1)?,
+                    task_id: r.get(2)?,
+                    capability: r.get(3)?,
+                    scope: r.get(4)?,
+                    reversibility: r.get(5)?,
+                    expires_at_ms: r.get(6)?,
+                    revoked: r.get::<_, i64>(7)? != 0,
+                    created_at_ms: r.get(8)?,
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(rows)
+    }
+
     pub fn record_action_attempt(
         &self,
         attempt_id: &str,

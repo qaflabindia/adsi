@@ -8,6 +8,15 @@ export type ViewKind =
   | "artefact"
   | "focused_tool";
 
+export type WorkspaceTab =
+  | "overview"
+  | "dialogue"
+  | "operations"
+  | "transfigure"
+  | "evolution"
+  | "continuity"
+  | "governance";
+
 export type ComponentType =
   | "text"
   | "status"
@@ -53,4 +62,44 @@ export interface RuntimeStatus {
   transmutation_unlocked: boolean;
   transfiguration_unlocked: boolean;
   executable_skills_enabled: boolean;
+}
+
+export interface BrainConfigSummary {
+  provider: string;
+  model: string;
+  endpoint: string;
+  keychain_account: string;
+  verified_at_ms?: number | null;
+}
+
+export interface DnaDocument {
+  filename: string;
+  version: string;
+  sha256: string;
+  bytes: number;
+  content: string;
+}
+
+export interface DiscoveryResult {
+  runtime: RuntimeStatus;
+  worker_discovery: {
+    dna_version: string;
+    dna_documents: string[];
+    brain_ready: boolean;
+    provider?: string | null;
+    model?: string | null;
+    workspace_entries: string[];
+  };
+  dna_manifest?: {
+    dna_version: string;
+    frameworks: { dsi: string; aawds: string; tagof: string };
+    documents: DnaDocument[];
+  };
+}
+
+export interface DiagnosticBubble {
+  id: string;
+  title: string;
+  body: string;
+  timestampMs: number;
 }

@@ -1,12 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Agent-DSI</title>
-    <link rel="stylesheet" href="./assets/bundle.css" />
+    <title>Agent-DSI · Digital Seed of Intelligence</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("dsi_theme");
+          var prefersLight =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: light)").matches;
+          var theme = saved || (prefersLight ? "light" : "dark");
+          var root = document.documentElement;
+          root.classList.toggle("dark", theme === "dark");
+          root.dataset.theme = theme;
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="./assets/tailwind.css" />
   </head>
-  <body>
+  <body class="antialiased selection:bg-amber-500/25">
     <div id="app"></div>
     <script type="module" src="./assets/bundle.js"></script>
   </body>

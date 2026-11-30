@@ -38,6 +38,7 @@ pub struct DaemonState {
     pub spec_dir: PathBuf,
     pub data_dir: PathBuf,
     pub eval_dir: PathBuf,
+    pub ui_dir: Option<PathBuf>,
     pub store: Mutex<InstanceStore>,
     pub keychain: CredentialStore,
     pub broker: LlmBroker,
@@ -100,12 +101,19 @@ impl DaemonState {
             .to_string(),
         );
 
+        let ui_dir = std::env::var("DSI_UI_DIR")
+            .map(PathBuf::from)
+            .ok()
+            .or_else(|| Some(repo_root.join("interface/dist")))
+            .filter(|p| p.join("index.html").is_file());
+
         let (event_tx, _) = broadcast::channel(256);
         Ok(Self {
             agent_id,
             spec_dir,
             data_dir,
             eval_dir: repo_root.join("evaluations"),
+            ui_dir,
             store: Mutex::new(store),
             keychain,
             broker,
@@ -281,17 +289,25 @@ impl DaemonState {
         let (status, cfg, spent) = self
             .current_status()
             .map_err(|e| (ErrorCode::InternalError, e))?;
-        let audit_entries = self
+        let audit_res = self
             .store
             .lock()
             .map_err(|_| (ErrorCode::InternalError, "lock".into()))?
-            .verify_audit_chain()
-            .unwrap_or(0);
+            .verify_audit_chain();
+        let (audit_verified, audit_entries) = match audit_res {
+            Ok(n) => (true, n),
+            Err(_) => (false, 0),
+        };
         Ok(json!({
             "status": status,
             "brain": cfg,
             "total_usage_usd": spent,
+            "budgets": {
+                "max_total_usd": self.budgets.max_total_usd,
+                "max_tokens_per_turn": self.budgets.max_tokens_per_turn
+            },
             "halted": self.halted.load(Ordering::SeqCst),
+            "audit_verified": audit_verified,
             "audit_entries_verified": audit_entries
         }))
     }
@@ -384,9 +400,31 @@ impl DaemonState {
         .await
         .map_err(|e| (ErrorCode::InternalError, e))?;
 
+        let dna_bundle = dsi_core::dna::load_and_verify_dna(&self.spec_dir)
+            .map_err(|e| (ErrorCode::InternalError, e.to_string()))?;
+        let dna_docs: Vec<Value> = dna_bundle
+            .manifest
+            .files
+            .iter()
+            .map(|(name, meta)| {
+                json!({
+                    "filename": name,
+                    "version": meta.version,
+                    "sha256": meta.sha256,
+                    "bytes": meta.bytes,
+                    "content": dna_bundle.documents.get(name).cloned().unwrap_or_default()
+                })
+            })
+            .collect();
+
         Ok(json!({
             "runtime": status,
-            "worker_discovery": worker_out
+            "worker_discovery": worker_out,
+            "dna_manifest": {
+                "dna_version": dna_bundle.manifest.dna_version,
+                "frameworks": dna_bundle.manifest.frameworks,
+                "documents": dna_docs
+            }
         }))
     }
 
@@ -425,13 +463,27 @@ impl DaemonState {
             created_at_ms: ts,
         };
 
+        let derived_title: String = payload["title"]
+            .as_str()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_string)
+            .unwrap_or_else(|| {
+                let first_line = content.lines().next().unwrap_or("Mission Session").trim();
+                let mut t: String = first_line.chars().take(44).collect();
+                if first_line.chars().count() > 44 {
+                    t.push('…');
+                }
+                t
+            });
+
         let history = {
             let store = self
                 .store
                 .lock()
                 .map_err(|_| (ErrorCode::InternalError, "lock".into()))?;
             store
-                .ensure_conversation(&conv_id, &self.agent_id, "Primary Session", ts)
+                .ensure_conversation(&conv_id, &self.agent_id, &derived_title, ts)
                 .map_err(|e| (ErrorCode::InternalError, e.to_string()))?;
             store
                 .append_message(&user_msg)
@@ -727,11 +779,41 @@ impl DaemonState {
     }
 
     fn handle_emergency_stop(&self, payload: &Value) -> Result<Value, (ErrorCode, String)> {
-        let target = payload["target_agent_id"]
-            .as_str()
-            .unwrap_or(&self.agent_id);
+        if payload["action"].as_str() == Some("resume") {
+            self.halted.store(false, Ordering::SeqCst);
+            let ts = now_ms();
+            if let Ok(store) = self.store.lock() {
+                let _ = store.append_audit(
+                    ts,
+                    &self.agent_id,
+                    None,
+                    "owner",
+                    "resume_from_halt",
+                    &json!({ "control": "AGT-09" }).to_string(),
+                );
+            }
+            self.emit_event(None, "emergency_stop", json!({ "halted": false, "resumed": true }));
+            return Ok(json!({ "halted": false, "resumed": true }));
+        }
+
+        let explicit_target = payload["target_agent_id"].as_str();
+        let target = explicit_target.unwrap_or(&self.agent_id);
         let recursive = payload["recursive"].as_bool().unwrap_or(true);
-        let terminated = handle_terminate_tree(&self.dispatch_ctx(&[]), target, recursive)?;
+        let terminated = if explicit_target.is_some() {
+            handle_terminate_tree(&self.dispatch_ctx(&[]), target, recursive)?
+        } else {
+            let children = crate::propagation::identity::list_registry_instances(&self.data_dir)
+                .unwrap_or_default();
+            let mut stopped = Vec::new();
+            for inst in children {
+                if inst.parent_agent_id.as_deref() == Some(self.agent_id.as_str())
+                    && let Ok(t) = handle_terminate_tree(&self.dispatch_ctx(&[]), &inst.agent_id, true)
+                {
+                    stopped.extend(t);
+                }
+            }
+            stopped
+        };
 
         if target == self.agent_id {
             self.halted.store(true, Ordering::SeqCst);
@@ -788,10 +870,14 @@ impl DaemonState {
         let pending_approvals = store
             .list_pending_approvals()
             .map_err(|e| (ErrorCode::InternalError, e.to_string()))?;
+        let grants = store
+            .list_grants(&self.agent_id)
+            .map_err(|e| (ErrorCode::InternalError, e.to_string()))?;
         Ok(json!({
             "conversations": conversations,
             "tasks": tasks,
-            "pending_approvals": pending_approvals
+            "pending_approvals": pending_approvals,
+            "grants": grants
         }))
     }
 
@@ -829,7 +915,16 @@ impl DaemonState {
         let events = store
             .list_events_since(since)
             .map_err(|e| (ErrorCode::InternalError, e.to_string()))?;
-        Ok(json!({ "events": events }))
+        let audit_log = store
+            .list_recent_audit(100)
+            .map_err(|e| (ErrorCode::InternalError, e.to_string()))?;
+        let audit_verified = store.verify_audit_chain();
+        Ok(json!({
+            "events": events,
+            "audit_log": audit_log,
+            "audit_verified": audit_verified.is_ok(),
+            "audit_entries_verified": audit_verified.unwrap_or(0)
+        }))
     }
 }
 

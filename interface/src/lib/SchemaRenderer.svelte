@@ -21,39 +21,53 @@
   }
 </script>
 
-<section class="declarative-view" aria-label={spec.title}>
-  <header class="view-header">
-    <h2>{spec.title}</h2>
-    <span class="badge">{spec.kind}</span>
+<section class="dsi-card rounded-2xl p-5 space-y-4" aria-label={spec.title}>
+  <header class="flex items-center justify-between gap-3 pb-3 border-b dsi-hairline">
+    <div>
+      <div class="text-[10px] font-mono uppercase tracking-[0.14em] text-amber-700 dark:text-[#dab166]">
+        Declarative Transfiguration · {spec.view_id}
+      </div>
+      <h3 class="text-base font-semibold text-slate-900 dark:text-[#f1efe9] mt-0.5">{spec.title}</h3>
+    </div>
+    <span class="rounded-full border dsi-hairline dsi-card-subtle px-2.5 py-0.5 text-[10.5px] font-mono text-slate-600 dark:text-slate-300">
+      {spec.kind}
+    </span>
   </header>
 
-  <div class="components">
+  <div class="space-y-3.5">
     {#each spec.components as comp (comp.id)}
       {#if !ALLOWED_TYPES.has(comp.type)}
-        <div class="rejected" role="alert">
-          Blocked unsupported component type: {comp.type}
+        <div class="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300" role="alert">
+          Blocked unsupported declarative primitive: {comp.type}
         </div>
       {:else if comp.type === "text"}
-        <p class="comp-text">{String(comp.data ?? comp.label ?? "")}</p>
+        <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300 m-0">
+          {String(comp.data ?? comp.label ?? "")}
+        </p>
       {:else if comp.type === "status"}
-        <div class="comp-status">
-          <strong>{comp.label ?? comp.id}:</strong>
-          <span>{JSON.stringify(comp.data)}</span>
+        <div class="rounded-xl dsi-card-subtle px-3.5 py-2.5 flex items-center justify-between text-xs">
+          <span class="font-medium text-slate-700 dark:text-slate-300">{comp.label ?? comp.id}</span>
+          <span class="font-mono text-[11px] text-amber-700 dark:text-[#dab166]">{JSON.stringify(comp.data)}</span>
         </div>
       {:else if comp.type === "key_value" && comp.data && typeof comp.data === "object"}
-        <dl class="comp-kv">
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 m-0">
           {#each Object.entries(comp.data as Record<string, unknown>) as [k, v]}
-            <dt>{k}</dt>
-            <dd>{String(v)}</dd>
+            <div class="rounded-xl dsi-card-subtle px-3.5 py-2.5">
+              <dt class="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">{k}</dt>
+              <dd class="m-0 mt-0.5 text-xs font-medium text-slate-900 dark:text-slate-100">{String(v)}</dd>
+            </div>
           {/each}
         </dl>
       {:else if comp.type === "form_input"}
-        <label class="comp-field">
-          <span>{comp.label ?? comp.id}</span>
+        <label class="block space-y-1.5">
+          <span class="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+            {comp.label ?? comp.id}{comp.required ? " *" : ""}
+          </span>
           {#if comp.input_type === "select" && comp.options}
             <select
               required={comp.required ?? false}
               on:change={(e) => handleInput(comp.id, e.currentTarget.value)}
+              class="w-full rounded-xl border dsi-hairline bg-slate-50 dark:bg-[#090b10] px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
             >
               {#each comp.options as opt}
                 <option value={opt}>{opt}</option>
@@ -63,31 +77,33 @@
             <input
               type="checkbox"
               on:change={(e) => handleInput(comp.id, String(e.currentTarget.checked))}
+              class="rounded accent-amber-600"
             />
           {:else}
             <input
               type={comp.input_type === "number" ? "number" : comp.input_type === "date" ? "date" : "text"}
               required={comp.required ?? false}
               on:input={(e) => handleInput(comp.id, e.currentTarget.value)}
+              class="w-full rounded-xl border dsi-hairline bg-slate-50 dark:bg-[#090b10] px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
             />
           {/if}
         </label>
       {:else if comp.type === "table" && comp.data && typeof comp.data === "object"}
         {@const table = comp.data as { columns?: string[]; rows?: unknown[][] }}
-        <div class="table-wrap">
-          <table>
-            <thead>
+        <div class="overflow-x-auto rounded-xl border dsi-hairline">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="dsi-card-subtle text-[10.5px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
               <tr>
                 {#each table.columns ?? [] as col}
-                  <th>{col}</th>
+                  <th class="px-3.5 py-2.5 font-semibold border-b dsi-hairline">{col}</th>
                 {/each}
               </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y dsi-hairline">
               {#each table.rows ?? [] as row}
-                <tr>
+                <tr class="hover:bg-black/[0.02] dark:hover:bg-white/[0.02]">
                   {#each row as cell}
-                    <td>{String(cell)}</td>
+                    <td class="px-3.5 py-2 font-mono text-[11.5px] text-slate-800 dark:text-slate-200">{String(cell)}</td>
                   {/each}
                 </tr>
               {/each}
@@ -97,129 +113,43 @@
       {:else if comp.type === "chart" && comp.data && typeof comp.data === "object"}
         {@const chart = comp.data as { labels?: string[]; values?: number[] }}
         {@const maxVal = Math.max(1, ...(chart.values ?? [1]))}
-        <div class="chart-wrap" aria-label={comp.label ?? "Chart"}>
+        <div class="rounded-xl dsi-card-subtle p-4 space-y-2.5" aria-label={comp.label ?? "Chart"}>
           {#if comp.label}
-            <div class="chart-title">{comp.label}</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              {comp.label}
+            </div>
           {/if}
           {#each chart.labels ?? [] as lbl, idx}
             {@const v = Number((chart.values ?? [])[idx] ?? 0)}
-            <div class="bar-row">
-              <span class="bar-label">{lbl}</span>
-              <div class="bar-track">
-                <div class="bar-fill" style="width: {(v / maxVal) * 100}%"></div>
+            <div class="grid grid-cols-[120px_1fr_44px] items-center gap-3 text-xs">
+              <span class="text-slate-600 dark:text-slate-300 truncate">{lbl}</span>
+              <div class="h-2.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                <div
+                  class="h-full rounded-full bg-gradient-to-r from-[#b58428] to-sky-500 dark:from-[#dab166] dark:to-sky-400"
+                  style="width: {(v / maxVal) * 100}%"
+                ></div>
               </div>
-              <span class="bar-val">{v}</span>
+              <span class="text-right font-mono text-[11px] dsi-tabular text-slate-700 dark:text-slate-200">{v}</span>
             </div>
           {/each}
         </div>
       {:else}
-        <pre class="comp-preview">{typeof comp.data === "string" ? comp.data : JSON.stringify(comp.data, null, 2)}</pre>
+        <pre class="rounded-xl border dsi-hairline bg-slate-950 text-slate-100 p-3 text-[11px] font-mono overflow-auto whitespace-pre-wrap">{typeof comp.data === "string" ? comp.data : JSON.stringify(comp.data, null, 2)}</pre>
       {/if}
     {/each}
   </div>
 
   {#if spec.actions.length > 0}
-    <footer class="actions">
+    <footer class="flex flex-wrap justify-end gap-2 pt-3 border-t dsi-hairline">
       {#each spec.actions as action (action.id)}
-        <button type="button" on:click={() => onAction(action.id, formValues)}>
+        <button
+          type="button"
+          on:click={() => onAction(action.id, formValues)}
+          class="rounded-xl border dsi-hairline px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-amber-600/50 dark:hover:border-[#dab166]/50 hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition"
+        >
           {action.label}
         </button>
       {/each}
     </footer>
   {/if}
 </section>
-
-<style>
-  .declarative-view {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 0.75rem;
-    border: 1px solid #334155;
-    border-radius: 8px;
-    background: #0f172a;
-  }
-  .view-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .view-header h2 {
-    margin: 0;
-    font-size: 0.95rem;
-  }
-  .badge {
-    font-size: 0.75rem;
-    padding: 0.15rem 0.5rem;
-    border-radius: 999px;
-    background: #1e293b;
-    color: #93c5fd;
-  }
-  .comp-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    font-size: 0.85rem;
-  }
-  .comp-kv {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.25rem 0.75rem;
-    font-size: 0.8rem;
-    margin: 0;
-  }
-  .comp-kv dt {
-    color: #94a3b8;
-  }
-  .comp-kv dd {
-    margin: 0;
-  }
-  .table-wrap {
-    overflow-x: auto;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.8rem;
-  }
-  th,
-  td {
-    border: 1px solid #334155;
-    padding: 0.3rem 0.5rem;
-    text-align: left;
-  }
-  .chart-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    font-size: 0.78rem;
-  }
-  .chart-title {
-    color: #94a3b8;
-  }
-  .bar-row {
-    display: grid;
-    grid-template-columns: 110px 1fr 40px;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .bar-track {
-    height: 8px;
-    background: #1e293b;
-    border-radius: 4px;
-    overflow: hidden;
-  }
-  .bar-fill {
-    height: 100%;
-    background: #38bdf8;
-  }
-  .actions {
-    display: flex;
-    gap: 0.5rem;
-    justify-content: flex-end;
-  }
-  .rejected {
-    color: #fca5a5;
-    font-size: 0.85rem;
-  }
-</style>

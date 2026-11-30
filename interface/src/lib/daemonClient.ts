@@ -1,6 +1,26 @@
+import type { BrainConfigSummary, RuntimeStatus } from "../types";
+
 export interface DaemonConnection {
   addr: string;
   token: string;
+}
+
+export interface BrainStatusResponse {
+  status: RuntimeStatus;
+  brain?: BrainConfigSummary | null;
+  total_usage_usd: number;
+  budgets?: { max_total_usd: number; max_tokens_per_turn: number };
+  halted: boolean;
+  audit_verified?: boolean;
+  audit_entries_verified: number;
+}
+
+export interface ConversationRow {
+  conversation_id: string;
+  agent_id: string;
+  title: string;
+  created_at_ms: number;
+  updated_at_ms: number;
 }
 
 export interface ChatMessageRow {
@@ -18,6 +38,7 @@ export interface TaskRow {
   objective: string;
   state: string;
   reversibility: string;
+  scope_grants?: string[];
   outcome_summary?: string | null;
   budget: {
     max_tokens: number;
@@ -25,6 +46,29 @@ export interface TaskRow {
     max_steps: number;
     max_duration_ms: number;
   };
+  created_at_ms?: number;
+  updated_at_ms?: number;
+}
+
+export interface TaskStepRow {
+  step_id: string;
+  task_id: string;
+  step_index: number;
+  description: string;
+  status: string;
+  updated_at_ms: number;
+}
+
+export interface GrantRow {
+  grant_id: string;
+  agent_id: string;
+  task_id?: string | null;
+  capability: string;
+  scope: string;
+  reversibility: string;
+  expires_at_ms?: number | null;
+  revoked: boolean;
+  created_at_ms: number;
 }
 
 export interface ApprovalRow {
@@ -94,6 +138,18 @@ export interface InstanceRow {
   lineage_budget_usd: number;
   spent_budget_usd: number;
   status: string;
+}
+
+export interface AuditEntryRow {
+  seq: number;
+  timestamp_ms: number;
+  agent_id: string;
+  task_id?: string | null;
+  actor: string;
+  event_type: string;
+  summary_json: string;
+  prev_hash: string;
+  entry_hash: string;
 }
 
 export async function rpcCall<T = Record<string, unknown>>(
