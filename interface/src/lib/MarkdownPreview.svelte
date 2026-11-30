@@ -169,7 +169,7 @@
   $: blocks = parseBlocks(content);
 </script>
 
-<div class="space-y-3 text-xs sm:text-[13px] leading-relaxed text-slate-800 dark:text-slate-200">
+<div class="space-y-3 text-xs sm:text-[13px] leading-relaxed text-slate-800 dark:text-slate-200 min-w-0 max-w-full [overflow-wrap:anywhere]">
   {#each blocks as block}
     {#if block.kind === "heading"}
       {#if block.level === 1}

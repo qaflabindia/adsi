@@ -53,7 +53,7 @@
 </script>
 
 <aside
-  class="w-72 xl:w-80 shrink-0 h-full overflow-y-auto border-l dsi-hairline dsi-glass p-4 space-y-5"
+  class="w-72 shrink-0 h-full overflow-y-auto overflow-x-hidden border-l dsi-hairline dsi-glass p-4 space-y-5"
   aria-label="Mission Environment and Telemetry Inspector"
 >
   <section class="space-y-2.5">

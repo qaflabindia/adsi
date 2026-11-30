@@ -136,7 +136,7 @@
       No acquired capability packages yet — running as minimal seed (`S₀`).
     </div>
   {:else}
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+    <div class="grid grid-cols-1 @xl:grid-cols-2 gap-3.5 min-w-0">
       {#each skills as s (`${s.package_id}@${s.version}`)}
         <article class="dsi-card rounded-2xl p-4 flex flex-col justify-between gap-3">
           <div class="space-y-2">

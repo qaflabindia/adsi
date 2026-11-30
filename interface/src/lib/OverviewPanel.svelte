@@ -101,7 +101,7 @@
     </div>
   </div>
 
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+  <div class="grid grid-cols-2 @xl:grid-cols-4 gap-3 min-w-0">
     <div class="dsi-card rounded-xl p-4">
       <div class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
         Digital DNA Seal
@@ -155,8 +155,8 @@
     </div>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-    <div class="lg:col-span-7 dsi-card rounded-2xl p-5 space-y-3">
+  <div class="grid grid-cols-1 @2xl:grid-cols-12 gap-4 min-w-0">
+    <div class="@2xl:col-span-7 min-w-0 dsi-card rounded-2xl p-5 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
           AAWDS Coordinate Posture (S = &lt;E, L1..L5&gt;)
@@ -184,7 +184,7 @@
       </div>
     </div>
 
-    <div class="lg:col-span-5 space-y-4">
+    <div class="@2xl:col-span-5 min-w-0 space-y-4">
       <div class="dsi-card rounded-2xl p-5 space-y-3">
         <h3 class="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
           Environment Nutrients

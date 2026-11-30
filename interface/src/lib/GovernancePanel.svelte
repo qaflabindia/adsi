@@ -76,30 +76,32 @@
   </div>
 
   {#if subTab === "dna"}
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div class="lg:col-span-4 dsi-card rounded-2xl p-4 space-y-2">
+    <div class="grid grid-cols-1 @2xl:grid-cols-12 gap-4 min-w-0">
+      <div class="@2xl:col-span-4 min-w-0 dsi-card rounded-2xl p-4 space-y-2">
         <div class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
           Read-Only Developmental Blueprints
         </div>
         {#if dnaDocuments.length === 0}
           <p class="text-xs text-slate-500 py-4">Click Verify Integrity to load `.md` blueprints.</p>
         {:else}
-          <div class="space-y-1.5">
+          <div class="grid grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-1 gap-1.5">
             {#each dnaDocuments as doc (doc.filename)}
               <button
                 type="button"
                 on:click={() => (selectedDocName = doc.filename)}
-                class={`w-full text-left rounded-xl border px-3 py-2 transition ${
+                class={`w-full min-w-0 text-left rounded-xl border px-3 py-2 transition ${
                   activeDoc?.filename === doc.filename
                     ? "border-amber-600/60 dark:border-[#dab166]/60 bg-amber-500/10"
                     : "dsi-hairline hover:bg-black/[0.02] dark:hover:bg-white/[0.02]"
                 }`}
               >
-                <div class="flex items-center justify-between text-xs font-mono font-semibold">
-                  <span>{doc.filename}</span>
-                  <span class="text-[10px] text-emerald-700 dark:text-emerald-400">SEALED</span>
+                <div class="flex items-center justify-between gap-2 text-xs font-mono font-semibold min-w-0">
+                  <span class="truncate">{doc.filename}</span>
+                  <span class="shrink-0 text-[9.5px] uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                    SEALED
+                  </span>
                 </div>
-                <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+                <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                   {doc.sha256.slice(0, 14)}… · {doc.bytes} B
                 </div>
               </button>
@@ -108,11 +110,11 @@
         {/if}
       </div>
 
-      <div class="lg:col-span-8 dsi-card rounded-2xl p-5 space-y-3">
+      <div class="@2xl:col-span-8 min-w-0 dsi-card rounded-2xl p-5 space-y-3 overflow-hidden">
         {#if activeDoc}
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b dsi-hairline">
-            <div>
-              <h3 class="text-sm font-semibold font-mono text-slate-900 dark:text-[#f1efe9]">{activeDoc.filename}</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b dsi-hairline min-w-0">
+            <div class="min-w-0 flex-1">
+              <h3 class="text-sm font-semibold font-mono text-slate-900 dark:text-[#f1efe9] truncate">{activeDoc.filename}</h3>
               <div class="text-[10.5px] font-mono text-slate-500 dark:text-slate-400 break-all">
                 SHA-256: {activeDoc.sha256}
               </div>
@@ -240,7 +242,7 @@
         </div>
       {/if}
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <div class="grid grid-cols-1 @xl:grid-cols-2 gap-3.5 min-w-0">
         {#each instances as inst (inst.agent_id)}
           {@const pct = inst.lineage_budget_usd > 0 ? Math.min(100, (inst.spent_budget_usd / inst.lineage_budget_usd) * 100) : 0}
           <article class="dsi-card rounded-2xl p-4 space-y-3">

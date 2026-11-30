@@ -146,7 +146,7 @@
   }
 
   onMount(async () => {
-    if (window.innerWidth < 1024) {
+    if (window.innerWidth < 1280) {
       showLeftRail = false;
       showRightInspector = false;
     }
@@ -677,11 +677,11 @@
   <div class="h-screen overflow-hidden dsi-canvas-bg text-slate-900 dark:text-[#f3f4f8] flex relative">
     {#if showLeftRail}
       <div
-        class="fixed inset-0 z-30 bg-black/40 backdrop-blur-xs lg:hidden"
+        class="fixed inset-0 z-30 bg-black/40 backdrop-blur-xs xl:hidden"
         on:click={() => (showLeftRail = false)}
         aria-hidden="true"
       ></div>
-      <div class="fixed inset-y-0 left-0 z-40 lg:static lg:z-auto h-full">
+      <div class="fixed inset-y-0 left-0 z-40 xl:static xl:z-auto h-full">
         <LeftRail
           {status}
           {brain}
@@ -694,9 +694,9 @@
           skillCount={skills.length}
           instanceCount={instances.length}
           {emblemState}
-          onSelectTab={(tab) => { activeTab = tab; if (window.innerWidth < 1024) showLeftRail = false; }}
-          onSelectConversation={async (cid) => { await selectConversation(cid); if (window.innerWidth < 1024) showLeftRail = false; }}
-          onNewChat={() => { createNewConversation(); if (window.innerWidth < 1024) showLeftRail = false; }}
+          onSelectTab={(tab) => { activeTab = tab; if (window.innerWidth < 1280) showLeftRail = false; }}
+          onSelectConversation={async (cid) => { await selectConversation(cid); if (window.innerWidth < 1280) showLeftRail = false; }}
+          onNewChat={() => { createNewConversation(); if (window.innerWidth < 1280) showLeftRail = false; }}
           onOpenAdmin={() => (showAdminModal = true)}
           onOpenBrain={() => (showBrainModal = true)}
         />
@@ -708,7 +708,10 @@
         <div class="flex items-center gap-2 min-w-0">
           <button
             type="button"
-            on:click={() => (showLeftRail = !showLeftRail)}
+            on:click={() => {
+              showLeftRail = !showLeftRail;
+              if (showLeftRail && window.innerWidth < 1280) showRightInspector = false;
+            }}
             aria-label="Toggle history sidebar"
             class="rounded-lg border dsi-hairline px-2 py-1 text-xs text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5"
           >
@@ -754,7 +757,10 @@
           {/if}
           <button
             type="button"
-            on:click={() => (showRightInspector = !showRightInspector)}
+            on:click={() => {
+              showRightInspector = !showRightInspector;
+              if (showRightInspector && window.innerWidth < 1280) showLeftRail = false;
+            }}
             aria-label="Toggle environment and jobs inspector"
             class="rounded-lg border dsi-hairline px-2 py-1 text-xs text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5"
           >
@@ -765,12 +771,12 @@
 
       {#if errorBanner}
         <div role="alert" class="mx-4 mt-3 rounded-xl border border-rose-500/40 bg-rose-500/12 px-3.5 py-2 flex items-center justify-between gap-2 text-xs text-rose-800 dark:text-rose-200">
-          <span>{errorBanner}</span>
-          <button type="button" on:click={() => (errorBanner = "")} class="underline text-[11px]">Dismiss</button>
+          <span class="min-w-0 break-words">{errorBanner}</span>
+          <button type="button" on:click={() => (errorBanner = "")} class="underline text-[11px] shrink-0">Dismiss</button>
         </div>
       {/if}
 
-      <div class="flex-1 min-h-0 overflow-hidden">
+      <div class="flex-1 min-h-0 min-w-0 overflow-hidden">
         {#if activeTab === "dialogue"}
           <DialoguePanel
             {status}
@@ -789,8 +795,8 @@
             onSpeakText={speakText}
           />
         {:else}
-          <div class="h-full overflow-y-auto p-4 sm:p-6">
-            <div class="max-w-4xl mx-auto">
+          <div class="h-full overflow-y-auto overflow-x-hidden p-4 sm:p-6 @container">
+            <div class="max-w-4xl mx-auto min-w-0">
               {#if activeTab === "overview"}
                 <OverviewPanel
                   {status}
@@ -887,11 +893,11 @@
 
     {#if showRightInspector}
       <div
-        class="fixed inset-0 z-30 bg-black/40 backdrop-blur-xs lg:hidden"
+        class="fixed inset-0 z-30 bg-black/40 backdrop-blur-xs xl:hidden"
         on:click={() => (showRightInspector = false)}
         aria-hidden="true"
       ></div>
-      <div class="fixed inset-y-0 right-0 z-40 lg:static lg:z-auto h-full">
+      <div class="fixed inset-y-0 right-0 z-40 xl:static xl:z-auto h-full">
         <RightInspector
           {status}
           {brain}
@@ -909,11 +915,11 @@
           {auditVerified}
           {voiceSpeakEnabled}
           onToggleVoiceSpeak={() => (voiceSpeakEnabled = !voiceSpeakEnabled)}
-          onNavigate={(tab) => { activeTab = tab; if (window.innerWidth < 1024) showRightInspector = false; }}
+          onNavigate={(tab) => { activeTab = tab; if (window.innerWidth < 1280) showRightInspector = false; }}
           onOpenBrain={() => (showBrainModal = true)}
           onOpenAdmin={() => (showAdminModal = true)}
           onDiscover={runDiscovery}
-          onSelectTaskAndOpen={async (tid) => { await selectTask(tid); activeTab = "operations"; if (window.innerWidth < 1024) showRightInspector = false; }}
+          onSelectTaskAndOpen={async (tid) => { await selectTask(tid); activeTab = "operations"; if (window.innerWidth < 1280) showRightInspector = false; }}
           onAuthoriseQuick={async (tid) => { await authoriseTask(tid, ["fs.list", "fs.read", "calc"]); }}
         />
       </div>

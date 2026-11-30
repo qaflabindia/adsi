@@ -80,8 +80,8 @@
     </div>
   {/if}
 
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-    <div class="lg:col-span-5 dsi-card rounded-2xl p-5 space-y-3.5">
+  <div class="grid grid-cols-1 @2xl:grid-cols-12 gap-4 min-w-0">
+    <div class="@2xl:col-span-5 min-w-0 dsi-card rounded-2xl p-5 space-y-3.5">
       <h3 class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
         Autonomous Schedules & Reminders
       </h3>
@@ -135,7 +135,7 @@
       {/if}
     </div>
 
-    <div class="lg:col-span-7 dsi-card rounded-2xl p-5 space-y-3.5">
+    <div class="@2xl:col-span-7 min-w-0 dsi-card rounded-2xl p-5 space-y-3.5">
       <h3 class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
         Epistemic Memory Ledger (GEN-01 Separation)
       </h3>

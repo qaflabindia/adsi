@@ -47,7 +47,7 @@
 </script>
 
 <aside
-  class="w-64 shrink-0 h-full flex flex-col border-r dsi-hairline dsi-glass select-none"
+  class="w-60 shrink-0 h-full flex flex-col border-r dsi-hairline dsi-glass select-none overflow-hidden"
   aria-label="Mission Navigation and History"
 >
   <div class="p-3.5 space-y-2.5">
